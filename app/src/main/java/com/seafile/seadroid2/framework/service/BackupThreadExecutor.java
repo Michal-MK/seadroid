@@ -10,7 +10,9 @@ import com.seafile.seadroid2.framework.datastore.sp_livedata.AlbumBackupSharePre
 import com.seafile.seadroid2.framework.datastore.sp_livedata.FolderBackupSharePreferenceHelper;
 import com.seafile.seadroid2.framework.executor.TaskExecutor;
 import com.seafile.seadroid2.framework.service.download.FileDownloader;
+import com.seafile.seadroid2.framework.service.download.FolderSyncScanner;
 import com.seafile.seadroid2.framework.service.upload.FileUploader;
+import com.seafile.seadroid2.framework.service.upload.FolderSyncUploadScanner;
 import com.seafile.seadroid2.framework.service.upload.FolderBackupScanner;
 import com.seafile.seadroid2.framework.service.upload.FolderBackupUploader;
 import com.seafile.seadroid2.framework.service.upload.LocalFileUpdater;
@@ -48,6 +50,7 @@ public class BackupThreadExecutor {
             ShareToSeafileUploader shareToSeafileUploader = new ShareToSeafileUploader(getApplicationContext(), notificationDispatcher);
             FileDownloader downloader = new FileDownloader(getApplicationContext(), notificationDispatcher);
             LocalFileUpdater localFileUpdater = new LocalFileUpdater(getApplicationContext(), notificationDispatcher);
+            FolderSyncTransfer folderSyncTransfer = new FolderSyncTransfer(getApplicationContext(), notificationDispatcher);
 
             transmitterMap.put(FeatureDataSource.MANUAL_FILE_UPLOAD, fileUploader);
             transmitterMap.put(FeatureDataSource.ALBUM_BACKUP, mediaBackupUploader);
@@ -55,6 +58,7 @@ public class BackupThreadExecutor {
             transmitterMap.put(FeatureDataSource.DOWNLOAD, downloader);
             transmitterMap.put(FeatureDataSource.AUTO_UPDATE_LOCAL_FILE, localFileUpdater);
             transmitterMap.put(FeatureDataSource.SHARE_FILE_TO_SEAFILE, shareToSeafileUploader);
+            transmitterMap.put(FeatureDataSource.FOLDER_SYNC, folderSyncTransfer);
         }
     }
 
@@ -93,6 +97,8 @@ public class BackupThreadExecutor {
     private CompletableFuture<Void> albumBackupFuture;
     private CompletableFuture<Void> localFileUpdateFuture;
     private CompletableFuture<Void> shareFileUploadFuture;
+    private CompletableFuture<Void> folderSyncPullFuture;
+    private CompletableFuture<Void> folderSyncPushFuture;
 
     public boolean isFolderBackupRunning() {
         return folderBackupFuture != null && !folderBackupFuture.isDone();
@@ -109,6 +115,8 @@ public class BackupThreadExecutor {
         stopLocalFileUpdate();
         stopShareToSeafileUpload();
         stopDownload();
+        stopFolderSyncPull();
+        stopFolderSyncPush();
 
         // clear all notification
         notificationDispatcher.clearDelay();
@@ -131,6 +139,10 @@ public class BackupThreadExecutor {
         } else if (FeatureDataSource.DOWNLOAD == dataSource) {
             FileDownloader fileDownloader = getTransmitter(FeatureDataSource.DOWNLOAD);
             fileDownloader.stopById(modelId);
+        } else if (FeatureDataSource.FOLDER_SYNC == dataSource) {
+            FolderSyncTransfer folderSyncTransfer = getTransmitter(FeatureDataSource.FOLDER_SYNC);
+            folderSyncTransfer.stopDownloadById(modelId);
+            folderSyncTransfer.stopUploadById(modelId);
         } else {
             throw new RuntimeException("You must provide a valid data source.");
         }
@@ -394,6 +406,90 @@ public class BackupThreadExecutor {
             @Override
             public void run() {
                 shareFileUploadFuture = null;
+            }
+        });
+    }
+
+    public void stopFolderSyncPull() {
+        if (folderSyncPullFuture != null && !folderSyncPullFuture.isDone()) {
+            folderSyncPullFuture.cancel(true);
+        }
+    }
+
+    public void runFolderSyncPull() {
+        if (folderSyncPullFuture != null && !folderSyncPullFuture.isDone()) {
+            SafeLogs.e(TAG, "folder sync pull task is running, please wait");
+            return;
+        }
+
+        folderSyncPullFuture = runTask(new Runnable() {
+            @Override
+            public void run() {
+                FolderSyncScanner scanner = new FolderSyncScanner(getApplicationContext(), notificationDispatcher);
+                FolderSyncTransfer folderSyncTransfer = getTransmitter(FeatureDataSource.FOLDER_SYNC);
+                SeafException scanSeafException = scanner.scan();
+                
+                SafeLogs.d(TAG, "runFolderSyncPull() scan returned: " + scanSeafException);
+                if (scanSeafException != SeafException.SUCCESS) {
+                    SafeLogs.d(TAG, "runFolderSyncPull()", "scan error: " + scanSeafException);
+                } else {
+                    SafeLogs.d(TAG, "runFolderSyncPull()", "scan success");
+                }
+
+                SeafException downloadSeafException = folderSyncTransfer.download();
+                
+                if (downloadSeafException != SeafException.SUCCESS) {
+                    SafeLogs.d(TAG, "runFolderSyncPull()", "download error: " + downloadSeafException);
+                } else {
+                    SafeLogs.d(TAG, "runFolderSyncPull()", "download complete");
+                }
+            }
+        }, new Runnable() {
+            @Override
+            public void run() {
+                folderSyncPullFuture = null;
+            }
+        });
+    }
+
+    public void stopFolderSyncPush() {
+        if (folderSyncPushFuture != null && !folderSyncPushFuture.isDone()) {
+            folderSyncPushFuture.cancel(true);
+        }
+    }
+
+    public void runFolderSyncPush() {
+        if (folderSyncPushFuture != null && !folderSyncPushFuture.isDone()) {
+            SafeLogs.e(TAG, "folder sync push task is running, please wait");
+            return;
+        }
+
+        folderSyncPushFuture = runTask(new Runnable() {
+            @Override
+            public void run() {
+                // Scan local directories
+                FolderSyncUploadScanner scanner = new FolderSyncUploadScanner(getApplicationContext(), notificationDispatcher);
+                FolderSyncTransfer folderSyncTransfer = getTransmitter(FeatureDataSource.FOLDER_SYNC);
+                SeafException scanSeafException = scanner.scan();
+
+                if (scanSeafException != SeafException.SUCCESS) {
+                    SafeLogs.d(TAG, "runFolderSyncPush()", "scan error: " + scanSeafException);
+                } else {
+                    SafeLogs.d(TAG, "runFolderSyncPush()", "scan success");
+                }
+
+                SeafException uploadSeafException = folderSyncTransfer.upload();
+
+                if (uploadSeafException != SeafException.SUCCESS) {
+                    SafeLogs.d(TAG, "runFolderSyncPush()", "upload error: " + uploadSeafException);
+                } else {
+                    SafeLogs.d(TAG, "runFolderSyncPush()", "upload complete");
+                }
+            }
+        }, new Runnable() {
+            @Override
+            public void run() {
+                folderSyncPushFuture = null;
             }
         });
     }

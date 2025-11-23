@@ -67,6 +67,7 @@ public class ForegroundServiceNotificationDispatcher implements ITransferNotific
         return switch (source) {
             case ALBUM_BACKUP -> context.getString(R.string.settings_camera_upload_info_title);
             case FOLDER_BACKUP -> context.getString(R.string.settings_folder_backup_info_title);
+            case FOLDER_SYNC -> context.getString(R.string.settings_folder_sync_info_title);
             case MANUAL_FILE_UPLOAD, SHARE_FILE_TO_SEAFILE, AUTO_UPDATE_LOCAL_FILE ->
                     context.getString(R.string.channel_name_upload);
             case DOWNLOAD -> context.getString(R.string.download);
@@ -80,6 +81,7 @@ public class ForegroundServiceNotificationDispatcher implements ITransferNotific
 
         return switch (source) {
             case ALBUM_BACKUP, FOLDER_BACKUP -> context.getString(R.string.backing_up);
+            case FOLDER_SYNC -> context.getString(R.string.notification_download_started_title);
             case MANUAL_FILE_UPLOAD, SHARE_FILE_TO_SEAFILE, AUTO_UPDATE_LOCAL_FILE ->
                     context.getString(R.string.notification_upload_started_title);
             case DOWNLOAD -> context.getString(R.string.notification_download_started_title);
@@ -102,6 +104,11 @@ public class ForegroundServiceNotificationDispatcher implements ITransferNotific
             case FOLDER_BACKUP: {
                 dIntent = new Intent(context, TransferActivity.class);
                 dIntent.putExtra(NOTIFICATION_MESSAGE_KEY, NOTIFICATION_OPEN_UPLOAD_TAB);
+                dIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            }
+            case FOLDER_SYNC: {
+                dIntent = new Intent(context, TransferActivity.class);
+                dIntent.putExtra(NOTIFICATION_MESSAGE_KEY, NOTIFICATION_OPEN_DOWNLOAD_TAB);
                 dIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
             }
             case MANUAL_FILE_UPLOAD: {

@@ -144,10 +144,16 @@
             android:configChanges="uiMode" />
 
         <activity
+            android:name=".ui.folder_sync.FolderSyncConfigActivity"
+            android:configChanges="uiMode" />
+
+        <activity
             android:name=".ui.editor.EditorActivity"
             android:theme="@style/AppTheme.Editor" />
 
         <activity android:name=".ui.folder_backup.FolderBackupSelectedPathActivity" />
+
+        <activity android:name=".ui.folder_sync.FolderSyncSelectedPathActivity" />
 
         <activity
             android:name=".ui.media.player.CustomExoVideoPlayerActivity"

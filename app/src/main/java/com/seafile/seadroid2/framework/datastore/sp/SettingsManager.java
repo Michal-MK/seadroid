@@ -95,6 +95,28 @@ public final class SettingsManager {
      */
     public static final String FOLDER_BACKUP_SKIP_HIDDEN_FILES = "folder_backup_filtering_hidden_files";
 
+    //FolderSync
+    public static final String FOLDER_SYNC_SWITCH_KEY = gAppContext.getString(R.string.key_folder_sync_switch);
+    public static final String FOLDER_SYNC_NETWORK_MODE = gAppContext.getString(R.string.key_folder_sync_network_mode);
+    public static final String FOLDER_SYNC_LIBRARY_KEY = gAppContext.getString(R.string.key_folder_sync_repo_select);
+    public static final String FOLDERS_SYNC_SELECTED_PATH_KEY = gAppContext.getString(R.string.key_folder_sync_folder_select);
+    public static final String FOLDER_SYNC_STATE = gAppContext.getString(R.string.key_folder_sync_state);
+
+    /**
+     * The last sync time for each sync folder
+     */
+    public static final String FOLDER_SYNC_LAST_TIME_PREFIX = "folder_sync_last_time_";
+
+    /**
+     * Is it necessary to filter hidden files when the folder sync service is turned on
+     */
+    public static final String FOLDER_SYNC_SKIP_HIDDEN_FILES = "folder_sync_filtering_hidden_files";
+
+    /**
+     * Conflict resolution strategy for folder sync
+     */
+    public static final String FOLDER_SYNC_CONFLICT_STRATEGY = "folder_sync_conflict_strategy";
+
 
     public static final String SELECTOR_RECENTLY_USED = "selector_recently_used";
     //

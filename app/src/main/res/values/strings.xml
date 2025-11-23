@@ -501,6 +501,10 @@
         <item quantity="one">Starting to download %1$d file</item>
         <item quantity="other">Starting to download %1$d files</item>
     </plurals>
+    <plurals name="transfer_upload_started">
+        <item quantity="one">Starting to upload %1$d file</item>
+        <item quantity="other">Starting to upload %1$d files</item>
+    </plurals>
     <string name="transfer_list_select_all">Select all</string>
     <string name="transfer_list_deselect_all">Deselect all</string>
     <plurals name="transfer_list_items_selected">
@@ -660,6 +664,29 @@
     <string name="folder_backup_select_repo_update">Update backup library</string>
     <string name="UncaughtExceptionHandler_err">The application stopped running</string>
     <string name="settings_file_backup_info_title">Backup file</string>
+
+    <!--Folder sync Preference-->
+    <string name="settings_folder_sync_info_title">Folder Sync</string>
+    <string name="settings_folder_sync_switch_title">Turn on Folder Sync</string>
+    <string name="settings_folder_sync_service_started">Sync service started</string>
+    <string name="settings_folder_sync_service_stopped">Sync service stopped</string>
+    <string name="settings_folder_sync_select_title">Selected sync folders</string>
+    <string name="settings_folder_sync_select_hint">0</string>
+    <string name="settings_folder_sync_add_folder">Add a sync folder</string>
+    <string name="settings_folder_sync_library">Library sync to</string>
+    <string name="folder_sync_select_repo_hint">Select a library</string>
+    <string name="settings_folder_sync_traffic">Sync mode</string>
+    <string name="settings_folder_sync_conflict_strategy">Conflict resolution</string>
+    <string name="settings_folder_sync_conflict_server">Always download</string>
+    <string name="settings_folder_sync_conflict_newer">Use newer file</string>
+    <string name="folder_sync_pull">Pull from Server</string>
+    <string name="folder_sync_push">Push to Server</string>
+    <string name="folder_sync_pull_start">Starting pull from server...</string>
+    <string name="folder_sync_push_start">Starting push to server...</string>
+    <string name="folder_sync_completed">Folder sync completed</string>
+    <string name="folder_sync_failed">Folder sync failed</string>
+    <string name="folder_sync_state">Folder sync info</string>
+    <string name="folder_sync_waiting_state">Ready</string>
 
     <!--action-->
     <string name="pause">Pause</string>

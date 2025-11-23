@@ -10,6 +10,12 @@ public enum TransferDataSource {
     FOLDER_BACKUP,
 
     /**
+     * (automatically)
+     * folder sync
+     */
+    FOLDER_SYNC,
+
+    /**
      * (manually)
      * share_to_seafile/upload_from_local
      */

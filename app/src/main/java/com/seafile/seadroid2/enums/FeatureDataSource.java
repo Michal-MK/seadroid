@@ -3,6 +3,7 @@ package com.seafile.seadroid2.enums;
 public enum FeatureDataSource {
     ALBUM_BACKUP,
     FOLDER_BACKUP,
+    FOLDER_SYNC,
     DOWNLOAD,
     MANUAL_FILE_UPLOAD,
     SHARE_FILE_TO_SEAFILE,
@@ -12,6 +13,7 @@ public enum FeatureDataSource {
         return switch (transferDataSource) {
             case ALBUM_BACKUP -> TransferDataSource.ALBUM_BACKUP;
             case FOLDER_BACKUP -> TransferDataSource.FOLDER_BACKUP;
+            case FOLDER_SYNC -> TransferDataSource.FOLDER_SYNC;
             case DOWNLOAD, AUTO_UPDATE_LOCAL_FILE -> TransferDataSource.DOWNLOAD;
             case MANUAL_FILE_UPLOAD, SHARE_FILE_TO_SEAFILE -> TransferDataSource.FILE_BACKUP;
         };

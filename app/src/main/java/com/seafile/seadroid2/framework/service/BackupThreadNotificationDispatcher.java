@@ -60,6 +60,7 @@ public class BackupThreadNotificationDispatcher implements ITransferNotification
         return switch (source) {
             case ALBUM_BACKUP -> context.getString(R.string.settings_camera_upload_info_title);
             case FOLDER_BACKUP -> context.getString(R.string.settings_folder_backup_info_title);
+            case FOLDER_SYNC -> context.getString(R.string.settings_folder_sync_info_title);
             case MANUAL_FILE_UPLOAD, SHARE_FILE_TO_SEAFILE, AUTO_UPDATE_LOCAL_FILE ->
                     context.getString(R.string.channel_name_upload);
             case DOWNLOAD -> context.getString(R.string.download);
@@ -73,25 +74,17 @@ public class BackupThreadNotificationDispatcher implements ITransferNotification
 
         Intent dIntent = null;
         switch (source) {
-            case ALBUM_BACKUP: {
+            case ALBUM_BACKUP, MANUAL_FILE_UPLOAD, FOLDER_BACKUP: {
                 dIntent = new Intent(context, TransferActivity.class);
                 dIntent.putExtra(NOTIFICATION_MESSAGE_KEY, NOTIFICATION_OPEN_UPLOAD_TAB);
                 dIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                break;
             }
-            case FOLDER_BACKUP: {
-                dIntent = new Intent(context, TransferActivity.class);
-                dIntent.putExtra(NOTIFICATION_MESSAGE_KEY, NOTIFICATION_OPEN_UPLOAD_TAB);
-                dIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            }
-            case MANUAL_FILE_UPLOAD: {
-                dIntent = new Intent(context, TransferActivity.class);
-                dIntent.putExtra(NOTIFICATION_MESSAGE_KEY, NOTIFICATION_OPEN_UPLOAD_TAB);
-                dIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            }
-            case DOWNLOAD: {
+            case FOLDER_SYNC, DOWNLOAD: {
                 dIntent = new Intent(context, TransferActivity.class);
                 dIntent.putExtra(NOTIFICATION_MESSAGE_KEY, NOTIFICATION_OPEN_DOWNLOAD_TAB);
                 dIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                break;
             }
         }
 

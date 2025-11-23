@@ -77,6 +77,14 @@ public class Settings {
     public static SettingsLiveData<String> FOLDER_BACKUP_SELECTED_FOLDERS;
     public static SettingsLiveData<String> FOLDER_BACKUP_STATE;
 
+    //folder sync
+    public static SettingsLiveData<Boolean> FOLDER_SYNC_SWITCH;
+    public static SettingsLiveData<Boolean> FOLDER_SYNC_SYNC_HIDDEN_FILES;
+    public static SettingsLiveData<NetworkMode> FOLDER_SYNC_NETWORK_MODE;
+    public static SettingsLiveData<String> FOLDER_SYNC_SELECTED_REPO;
+    public static SettingsLiveData<String> FOLDER_SYNC_SELECTED_FOLDERS;
+    public static SettingsLiveData<String> FOLDER_SYNC_STATE;
+
     public static SettingsLiveData<String> TRANSFER_DOWNLOAD_STATE;
     public static SettingsLiveData<String> TRANSFER_UPLOAD_STATE;
     //cache
@@ -167,6 +175,14 @@ public class Settings {
         FOLDER_BACKUP_SELECTED_FOLDERS = new StringSettingLiveData(_account.getEncryptSignature(), R.string.pref_key_folder_backup_folder_select, Resources.ID_NULL);
         FOLDER_BACKUP_NETWORK_MODE = new EnumSettingLiveData<>(NetworkMode.class, _account.getEncryptSignature(), R.string.pref_key_folder_backup_network_mode, R.string.pref_key_default_value_folder_backup_network_mode);
 
+        //folder sync
+        FOLDER_SYNC_SWITCH = new BooleanSettingLiveData(_account.getEncryptSignature(), R.string.pref_key_folder_sync_switch);
+        FOLDER_SYNC_SYNC_HIDDEN_FILES = new BooleanSettingLiveData(_account.getEncryptSignature(), R.string.pref_key_folder_sync_sync_hidden_files);
+        FOLDER_SYNC_STATE = new StringSettingLiveData(_account.getEncryptSignature(), R.string.pref_key_folder_sync_state, R.string.done);
+        FOLDER_SYNC_SELECTED_REPO = new StringSettingLiveData(_account.getEncryptSignature(), R.string.pref_key_folder_sync_repo_select, Resources.ID_NULL);
+        FOLDER_SYNC_SELECTED_FOLDERS = new StringSettingLiveData(_account.getEncryptSignature(), R.string.pref_key_folder_sync_folder_select, Resources.ID_NULL);
+        FOLDER_SYNC_NETWORK_MODE = new EnumSettingLiveData<>(NetworkMode.class, _account.getEncryptSignature(), R.string.pref_key_folder_sync_network_mode, R.string.pref_key_default_value_folder_sync_network_mode);
+
         TRANSFER_DOWNLOAD_STATE = new StringSettingLiveData(_account.getEncryptSignature(), R.string.pref_key_transfer_download_state, R.string.transfer_default_state);
         TRANSFER_UPLOAD_STATE = new StringSettingLiveData(_account.getEncryptSignature(), R.string.pref_key_transfer_upload_state, R.string.transfer_default_state);
 
@@ -196,6 +212,12 @@ public class Settings {
         REGISTER_LIST.add(FOLDER_BACKUP_NETWORK_MODE);
         REGISTER_LIST.add(FOLDER_BACKUP_SELECTED_REPO);
         REGISTER_LIST.add(FOLDER_BACKUP_SELECTED_FOLDERS);
+        REGISTER_LIST.add(FOLDER_SYNC_SWITCH);
+        REGISTER_LIST.add(FOLDER_SYNC_SYNC_HIDDEN_FILES);
+        REGISTER_LIST.add(FOLDER_SYNC_STATE);
+        REGISTER_LIST.add(FOLDER_SYNC_NETWORK_MODE);
+        REGISTER_LIST.add(FOLDER_SYNC_SELECTED_REPO);
+        REGISTER_LIST.add(FOLDER_SYNC_SELECTED_FOLDERS);
         REGISTER_LIST.add(TRANSFER_DOWNLOAD_STATE);
         REGISTER_LIST.add(TRANSFER_UPLOAD_STATE);
 

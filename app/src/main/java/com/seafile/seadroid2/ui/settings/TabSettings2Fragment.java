@@ -56,6 +56,7 @@ import com.seafile.seadroid2.enums.ObjSelectType;
 import com.seafile.seadroid2.framework.datastore.StorageManager;
 import com.seafile.seadroid2.framework.datastore.sp_livedata.AlbumBackupSharePreferenceHelper;
 import com.seafile.seadroid2.framework.datastore.sp_livedata.FolderBackupSharePreferenceHelper;
+import com.seafile.seadroid2.framework.datastore.sp_livedata.FolderSyncSharePreferenceHelper;
 import com.seafile.seadroid2.framework.service.BackupThreadExecutor;
 import com.seafile.seadroid2.framework.util.PermissionUtil;
 import com.seafile.seadroid2.framework.util.SLogs;
@@ -81,6 +82,8 @@ import com.seafile.seadroid2.ui.dialog_fragment.listener.OnRefreshDataListener;
 import com.seafile.seadroid2.ui.folder_backup.FolderBackupConfigActivity;
 import com.seafile.seadroid2.ui.folder_backup.FolderBackupSelectedPathActivity;
 import com.seafile.seadroid2.ui.folder_backup.RepoConfig;
+import com.seafile.seadroid2.ui.folder_sync.FolderSyncConfigActivity;
+import com.seafile.seadroid2.ui.folder_sync.FolderSyncSelectedPathActivity;
 import com.seafile.seadroid2.ui.selector.folder_selector.FolderSelectorActivity;
 import com.seafile.seadroid2.ui.selector.obj.ObjSelectorActivity;
 import com.seafile.seadroid2.ui.transfer_list.TransferActivity;
@@ -121,6 +124,15 @@ public class TabSettings2Fragment extends RenameSharePreferenceFragmentCompat {
     private ListPreference mFolderBackupNetworkMode;
     private Preference mFolderBackupSelectRepo;
     private Preference mFolderBackupSelectFolder;
+
+    //folder sync
+    private TextSwitchPreference mFolderSyncSwitch;
+    private ListPreference mFolderSyncNetworkMode;
+    private ListPreference mFolderSyncConflictStrategy;
+    private Preference mFolderSyncSelectRepo;
+    private Preference mFolderSyncSelectFolder;
+    private Preference mFolderSyncPullButton;
+    private Preference mFolderSyncPushButton;
 
     private Preference mTransferDownloadState;
     private Preference mTransferUploadState;
@@ -231,6 +243,7 @@ public class TabSettings2Fragment extends RenameSharePreferenceFragmentCompat {
         runMainThreadDelay(() -> {
             switchAlbumBackupState(mAlbumBackupSwitch.isChecked());
             switchFolderBackupState(mFolderBackupSwitch.isChecked());
+            switchFolderSyncState(mFolderSyncSwitch.isChecked());
         });
 
     }
@@ -259,6 +272,8 @@ public class TabSettings2Fragment extends RenameSharePreferenceFragmentCompat {
         initAlbumBackupPref();
 
         initFolderBackupPref();
+
+        initFolderSyncPref();
 
         initTransferPref();
 
@@ -374,6 +389,111 @@ public class TabSettings2Fragment extends RenameSharePreferenceFragmentCompat {
                 return true;
             });
         }
+    }
+
+    private void initFolderSyncPref() {
+        //folder sync
+        mFolderSyncSwitch = findPreference(getString(R.string.pref_key_folder_sync_switch));
+        mFolderSyncSelectRepo = findPreference(getString(R.string.pref_key_folder_sync_repo_select));
+        mFolderSyncSelectFolder = findPreference(getString(R.string.pref_key_folder_sync_folder_select));
+        mFolderSyncNetworkMode = findPreference(getString(R.string.pref_key_folder_sync_network_mode));
+        mFolderSyncConflictStrategy = findPreference(getString(R.string.pref_key_folder_sync_conflict_strategy));
+        mFolderSyncPullButton = findPreference(getString(R.string.pref_key_folder_sync_pull_button));
+        mFolderSyncPushButton = findPreference(getString(R.string.pref_key_folder_sync_push_button));
+
+        //conflict strategy selection
+        if (mFolderSyncConflictStrategy != null) {
+            // Load current value and convert to index string
+            FolderSyncSharePreferenceHelper.ConflictStrategy currentStrategy = 
+                FolderSyncSharePreferenceHelper.readConflictStrategy();
+            // Convert enum to index: SERVER_WINS=0, NEWER_WINS=1
+            String indexValue = String.valueOf(currentStrategy.ordinal());
+            mFolderSyncConflictStrategy.setValue(indexValue);
+            
+            mFolderSyncConflictStrategy.setOnPreferenceChangeListener((preference, newValue) -> {
+                try {
+                    // Convert index string to enum
+                    int index = Integer.parseInt((String) newValue);
+                    FolderSyncSharePreferenceHelper.ConflictStrategy strategy = 
+                        FolderSyncSharePreferenceHelper.ConflictStrategy.values()[index];
+                    FolderSyncSharePreferenceHelper.writeConflictStrategy(strategy);
+                    return true;
+                } catch (Exception e) {
+                    return false;
+                }
+            });
+        }
+
+        //repo selection
+        if (mFolderSyncSelectRepo != null) {
+            mFolderSyncSelectRepo.setOnPreferenceClickListener(preference -> {
+                Bundle bundle = new Bundle();
+                bundle.putBoolean("isFilterUnavailable", false);
+                bundle.putString(TabSettings2Fragment.FB_SELECT_TYPE, "sync_repo");
+                Intent intent = ObjSelectorActivity.getCurrentAccountIntent(requireContext(), ObjSelectType.REPO, ObjSelectType.REPO, bundle);
+                folderSyncConfigLauncher.launch(intent);
+                return true;
+            });
+        }
+
+        //folder selection
+        if (mFolderSyncSelectFolder != null) {
+            mFolderSyncSelectFolder.setOnPreferenceClickListener(preference -> {
+                List<String> syncPathList = FolderSyncSharePreferenceHelper.readSyncPathsAsList();
+
+                Intent intent;
+                if (CollectionUtils.isEmpty(syncPathList)) {
+                    intent = new Intent(requireActivity(), FolderSyncConfigActivity.class);
+                } else {
+                    intent = new Intent(requireActivity(), FolderSyncSelectedPathActivity.class);
+                }
+                intent.putExtra(TabSettings2Fragment.FB_SELECT_TYPE, "sync_folder");
+                folderSyncConfigLauncher.launch(intent);
+                return true;
+            });
+        }
+
+        //pull button
+        if (mFolderSyncPullButton != null) {
+            mFolderSyncPullButton.setOnPreferenceClickListener(preference -> {
+                onFolderSyncPullClicked();
+                return true;
+            });
+        }
+
+        //push button
+        if (mFolderSyncPushButton != null) {
+            mFolderSyncPushButton.setOnPreferenceClickListener(preference -> {
+                onFolderSyncPushClicked();
+                return true;
+            });
+        }
+    }
+
+    private void onFolderSyncPullClicked() {
+        // Check if sync is enabled
+        if (!FolderSyncSharePreferenceHelper.isFolderSyncEnabled()) {
+            Toasts.show(R.string.settings_folder_sync_service_stopped);
+            return;
+        }
+
+        Toasts.show(R.string.folder_sync_pull_start);
+        
+        // Start the folder sync pull operation
+        BackupThreadExecutor.getInstance().runFolderSyncPull();
+    }
+
+    private void onFolderSyncPushClicked() {
+        // Check if folder sync is configured
+        if (!FolderSyncSharePreferenceHelper.isFolderSyncEnabled()) {
+            Toasts.show(R.string.settings_folder_sync_service_stopped);
+            return;
+        }
+
+        Toasts.show(R.string.folder_sync_push_start);
+        
+        // Run folder sync push using dedicated infrastructure
+        BackupThreadExecutor.getInstance().runFolderSyncPush();
     }
 
     private void initTransferPref() {
@@ -687,6 +807,37 @@ public class TabSettings2Fragment extends RenameSharePreferenceFragmentCompat {
 //                }
 //            }
 //        });
+
+        //////////////////
+        /// folder sync
+        //////////////////
+        Settings.FOLDER_SYNC_SWITCH.observe(getViewLifecycleOwner(), new Observer<Boolean>() {
+            @Override
+            public void onChanged(Boolean aBoolean) {
+                SLogs.d(TAG, "folder sync switch：" + aBoolean);
+
+                FolderSyncSharePreferenceHelper.writeSyncSwitch(aBoolean);
+
+                if (Boolean.TRUE.equals(aBoolean)) {
+                    switchFolderSyncState(true);
+                } else {
+                    //clear
+                    FolderSyncSharePreferenceHelper.writeRepoConfig(null);
+                    FolderSyncSharePreferenceHelper.writeSyncPathsAsString(null);
+                    FolderSyncSharePreferenceHelper.writeSkipHiddenFiles(true);
+
+                    switchFolderSyncState(false);
+                }
+            }
+        });
+
+        Settings.FOLDER_SYNC_NETWORK_MODE.observe(getViewLifecycleOwner(), new Observer<NetworkMode>() {
+            @Override
+            public void onChanged(NetworkMode netWorkMode) {
+                SLogs.d(TAG, "folder sync network：" + netWorkMode.name());
+                FolderSyncSharePreferenceHelper.writeNetworkMode(netWorkMode);
+            }
+        });
 
         Settings.TRANSFER_DOWNLOAD_STATE.observe(getViewLifecycleOwner(), new Observer<String>() {
             @Override
@@ -1019,6 +1170,35 @@ public class TabSettings2Fragment extends RenameSharePreferenceFragmentCompat {
 
     }
 
+    private void switchFolderSyncState(boolean isEnable) {
+        mFolderSyncSwitch.setChecked(isEnable);
+
+        if (isEnable) {
+            //all
+            mFolderSyncSwitch.setRadiusPosition(RadiusPositionEnum.TOP);
+            mFolderSyncSwitch.setDividerPosition(DividerPositionEnum.BOTTOM);
+        } else {
+            mFolderSyncSwitch.setRadiusPosition(RadiusPositionEnum.ALL);
+            mFolderSyncSwitch.setDividerPosition(DividerPositionEnum.NONE);
+        }
+
+        mFolderSyncNetworkMode.setVisible(isEnable);
+        mFolderSyncConflictStrategy.setVisible(isEnable);
+        mFolderSyncSelectRepo.setVisible(isEnable);
+        mFolderSyncSelectFolder.setVisible(isEnable);
+        mFolderSyncPullButton.setVisible(isEnable);
+        mFolderSyncPushButton.setVisible(isEnable);
+
+        runMainThreadDelay(new Runnable() {
+            @Override
+            public void run() {
+                if (isAdded()) {
+                    updateFolderSyncPrefSummary();
+                }
+            }
+        });
+    }
+
     private void updateFolderBackupPrefSummary() {
         if (!isAdded() || getView() == null) {
             return;
@@ -1042,6 +1222,26 @@ public class TabSettings2Fragment extends RenameSharePreferenceFragmentCompat {
             mFolderBackupSelectFolder.setSummary("0");
         } else {
             mFolderBackupSelectFolder.setSummary(String.valueOf(pathList.size()));
+        }
+    }
+
+    private void updateFolderSyncPrefSummary() {
+        if (!isAdded() || getView() == null) {
+            return;
+        }
+
+        RepoConfig repoConfig = FolderSyncSharePreferenceHelper.readRepoConfig();
+        if (repoConfig != null && !TextUtils.isEmpty(repoConfig.getRepoName())) {
+            mFolderSyncSelectRepo.setSummary(repoConfig.getRepoName());
+        } else {
+            mFolderSyncSelectRepo.setSummary(getString(R.string.folder_sync_select_repo_hint));
+        }
+
+        List<String> pathList = FolderSyncSharePreferenceHelper.readSyncPathsAsList();
+        if (CollectionUtils.isEmpty(pathList)) {
+            mFolderSyncSelectFolder.setSummary("0");
+        } else {
+            mFolderSyncSelectFolder.setSummary(String.valueOf(pathList.size()));
         }
     }
 
@@ -1120,6 +1320,7 @@ public class TabSettings2Fragment extends RenameSharePreferenceFragmentCompat {
     private ActivityResultLauncher<Intent> albumBackupSelectRepoLauncher;
     private ActivityResultLauncher<Intent> albumBackupConfigLauncher;
     private ActivityResultLauncher<Intent> folderBackupConfigLauncher;
+    private ActivityResultLauncher<Intent> folderSyncConfigLauncher;
     private ActivityResultLauncher<String[]> readWritePermissionLauncher;
     private ActivityResultLauncher<Intent> manageAllFilesPermissionLauncher;
 
@@ -1227,6 +1428,43 @@ public class TabSettings2Fragment extends RenameSharePreferenceFragmentCompat {
                 updateFolderBackupPrefSummary();
 
                 launchFolderBackupWhenReady(true);
+            }
+        });
+
+        folderSyncConfigLauncher = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), new ActivityResultCallback<ActivityResult>() {
+            @Override
+            public void onActivityResult(ActivityResult o) {
+                if (o.getResultCode() != RESULT_OK) {
+                    return;
+                }
+
+                Intent data = o.getData();
+                if (null == data) {
+                    return;
+                }
+
+                String selectType = data.getStringExtra(FB_SELECT_TYPE);
+                if ("sync_repo".equals(selectType)) {
+
+                    RepoConfig repoConfig = null;
+                    if (data.hasExtra(ObjKey.REPO_ID)) {
+                        Account account = data.getParcelableExtra(ObjKey.ACCOUNT);
+                        String repoId = data.getStringExtra(ObjKey.REPO_ID);
+                        String repoName = data.getStringExtra(ObjKey.REPO_NAME);
+
+                        repoConfig = new RepoConfig(repoId, repoName, account.getEmail(), account.getSignature());
+                    }
+
+                    FolderSyncSharePreferenceHelper.writeRepoConfig(repoConfig);
+
+                } else if ("sync_folder".equals(selectType)) {
+
+                    ArrayList<String> selectedFolderPaths = data.getStringArrayListExtra(FolderSyncConfigActivity.SYNC_SELECT_PATHS);
+                    FolderSyncSharePreferenceHelper.writeSyncPathsAsString(selectedFolderPaths);
+
+                }
+
+                updateFolderSyncPrefSummary();
             }
         });
 

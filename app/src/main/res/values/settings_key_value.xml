@@ -27,7 +27,11 @@
     <string name="key_folder_backup_folder_select">selected_backup_folders_key</string>
     <string name="key_folder_backup_state">folder_backup_state</string>
 
-
+    <string name="key_folder_sync_switch">folder_sync_switch_key</string>
+    <string name="key_folder_sync_network_mode">folder_sync_mode</string>
+    <string name="key_folder_sync_repo_select">folder_sync_library_key</string>
+    <string name="key_folder_sync_folder_select">selected_sync_folders_key</string>
+    <string name="key_folder_sync_state">folder_sync_state</string>
 
     <string name="key_cache_info">settings_cache_info_key</string>
     <string name="key_cache_location">settings_cache_location_key</string>

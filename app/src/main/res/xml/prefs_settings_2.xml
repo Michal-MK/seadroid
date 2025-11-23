@@ -245,6 +245,107 @@
     </com.seafile.seadroid2.widget.prefs.CardPreferenceCategory>
 
     <com.seafile.seadroid2.widget.prefs.CardPreferenceCategory
+        android:title="@string/settings_folder_sync_info_title"
+        app:allowDividerAbove="false"
+        app:allowDividerBelow="false"
+        app:iconSpaceReserved="false">
+
+        <com.seafile.seadroid2.widget.prefs.TextSwitchPreference
+            android:defaultValue="false"
+            android:key="@string/pref_key_folder_sync_switch"
+            android:summaryOff="@string/settings_folder_sync_service_stopped"
+            android:summaryOn="@string/settings_folder_sync_service_started"
+            android:title="@string/settings_folder_sync_switch_title"
+            app:backgroundColor="@color/pref_background_color"
+            app:dividerColor="@color/pref_divider_color"
+            app:dividerPosition="none"
+            app:iconSpaceReserved="false"
+            app:radiusPosition="all" />
+
+        <com.seafile.seadroid2.widget.prefs.SimpleMenuPreference
+            android:defaultValue="@string/pref_key_default_value_folder_sync_network_mode"
+            android:entries="@array/pref_entry_values_folder_sync_network_mode_visualization"
+            android:entryValues="@array/pref_entry_values_folder_sync_network_mode"
+            android:key="@string/pref_key_folder_sync_network_mode"
+            android:summary="@string/pref_key_default_summary_folder_sync_network_mode"
+            android:title="@string/settings_folder_sync_traffic"
+            app:backgroundColor="@color/pref_background_color"
+            app:dividerColor="@color/pref_divider_color"
+            app:dividerPosition="bottom"
+            app:iconSpaceReserved="false"
+            app:isPreferenceVisible="false"
+            app:radiusPosition="none"
+            app:useSimpleSummaryProvider="true" />
+
+        <com.seafile.seadroid2.widget.prefs.SimpleMenuPreference
+            android:defaultValue="@string/pref_key_default_value_folder_sync_conflict_strategy"
+            android:entries="@array/pref_entry_values_folder_sync_conflict_strategy_visualization"
+            android:entryValues="@array/pref_entry_values_folder_sync_conflict_strategy"
+            android:key="@string/pref_key_folder_sync_conflict_strategy"
+            android:title="@string/settings_folder_sync_conflict_strategy"
+            app:backgroundColor="@color/pref_background_color"
+            app:dividerColor="@color/pref_divider_color"
+            app:dividerPosition="bottom"
+            app:iconSpaceReserved="false"
+            app:isPreferenceVisible="false"
+            app:radiusPosition="none"
+            app:useSimpleSummaryProvider="true" />
+
+        <com.seafile.seadroid2.widget.prefs.TextTitleSummaryPreference
+            android:key="@string/pref_key_folder_sync_repo_select"
+            android:summary="@string/folder_sync_select_repo_hint"
+            android:title="@string/settings_folder_sync_library"
+            app:backgroundColor="@color/pref_background_color"
+            app:dividerColor="@color/pref_divider_color"
+            app:dividerPosition="bottom"
+            app:iconSpaceReserved="false"
+            app:isPreferenceVisible="false"
+            app:radiusPosition="none" />
+
+        <com.seafile.seadroid2.widget.prefs.TextTitleSummaryPreference
+            android:key="@string/pref_key_folder_sync_folder_select"
+            android:summary="@string/settings_folder_sync_select_hint"
+            android:title="@string/settings_folder_sync_select_title"
+            app:backgroundColor="@color/pref_background_color"
+            app:dividerColor="@color/pref_divider_color"
+            app:dividerPosition="bottom"
+            app:iconSpaceReserved="false"
+            app:isPreferenceVisible="false"
+            app:radiusPosition="none" />
+
+        <com.seafile.seadroid2.widget.prefs.TextTitleSummaryPreference
+            android:key="@string/pref_key_folder_sync_pull_button"
+            android:summary="Pull files from server to local folders"
+            android:title="@string/folder_sync_pull"
+            app:backgroundColor="@color/pref_background_color"
+            app:dividerColor="@color/pref_divider_color"
+            app:dividerPosition="bottom"
+            app:iconSpaceReserved="false"
+            app:isPreferenceVisible="false"
+            app:radiusPosition="none" />
+
+        <com.seafile.seadroid2.widget.prefs.TextTitleSummaryPreference
+            android:key="@string/pref_key_folder_sync_push_button"
+            android:summary="Push files from local folders to server"
+            android:title="@string/folder_sync_push"
+            app:backgroundColor="@color/pref_background_color"
+            app:dividerColor="@color/pref_divider_color"
+            app:dividerPosition="none"
+            app:iconSpaceReserved="false"
+            app:isPreferenceVisible="false"
+            app:radiusPosition="bottom" />
+
+        <com.seafile.seadroid2.widget.prefs.TextTitleSummaryPreference
+            android:key="@string/pref_key_folder_sync_state"
+            android:summary="@string/folder_sync_waiting_state"
+            android:title="@string/folder_sync_state"
+            app:backgroundColor="@color/pref_background_color"
+            app:iconSpaceReserved="false"
+            app:isPreferenceVisible="false"
+            app:radiusPosition="bottom" />
+    </com.seafile.seadroid2.widget.prefs.CardPreferenceCategory>
+
+    <com.seafile.seadroid2.widget.prefs.CardPreferenceCategory
         android:title="@string/settings_transfer_title"
         app:allowDividerAbove="false"
         app:allowDividerBelow="false"
